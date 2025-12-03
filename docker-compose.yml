@@ -1,0 +1,27 @@
+version: "3.9"
+services:
+  order-service:
+    build: .
+    environment:
+      SERVICE_NAME: order-service
+      USER_SERVICE_BASE_URL: http://user-service:8000
+      HTTP_TIMEOUT_SECONDS: 5
+      HTTP_MAX_RETRIES: 3
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/order_service_db
+    depends_on:
+      - db
+    ports:
+      - "8001:8000"
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: order_service_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata: {}
+

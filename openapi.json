@@ -1,0 +1,130 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "order-service",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/orders": {
+      "get": {
+        "summary": "List Orders",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {"$ref": "#/components/schemas/OrderRead"}
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Order",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema": {"$ref": "#/components/schemas/OrderCreate"}}
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {"schema": {"$ref": "#/components/schemas/OrderRead"}}
+            }
+          },
+          "400": {"description": "Bad Request"},
+          "502": {"description": "Bad Gateway"}
+        }
+      }
+    },
+    "/orders/{order_id}": {
+      "get": {
+        "summary": "Get Order",
+        "parameters": [
+          {"name": "order_id", "in": "path", "required": true, "schema": {"type": "integer"}},
+          {"name": "include_user", "in": "query", "required": false, "schema": {"type": "boolean"}}
+        ],
+        "responses": {
+          "200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OrderRead"}}}},
+          "400": {"description": "Not Found"}
+        }
+      },
+      "put": {
+        "summary": "Update Order",
+        "parameters": [
+          {"name": "order_id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OrderUpdate"}}}
+        },
+        "responses": {
+          "200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OrderRead"}}}},
+          "400": {"description": "Bad Request"},
+          "502": {"description": "Bad Gateway"}
+        }
+      },
+      "delete": {
+        "summary": "Delete Order",
+        "parameters": [
+          {"name": "order_id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "204": {"description": "No Content"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "name": {"type": "string"},
+          "email": {"type": "string"},
+          "status": {"type": "string"}
+        },
+        "required": ["id", "name", "email", "status"]
+      },
+      "OrderCreate": {
+        "type": "object",
+        "properties": {
+          "user_id": {"type": "integer"},
+          "product_id": {"type": "integer"},
+          "quantity": {"type": "integer"},
+          "price": {"type": "number"}
+        },
+        "required": ["user_id", "product_id", "quantity", "price"]
+      },
+      "OrderUpdate": {
+        "type": "object",
+        "properties": {
+          "product_id": {"type": "integer"},
+          "quantity": {"type": "integer"},
+          "price": {"type": "number"},
+          "status": {"type": "string"}
+        }
+      },
+      "OrderRead": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "user_id": {"type": "integer"},
+          "product_id": {"type": "integer"},
+          "quantity": {"type": "integer"},
+          "price": {"type": "number"},
+          "status": {"type": "string"},
+          "user": {"$ref": "#/components/schemas/User"}
+        },
+        "required": ["id", "user_id", "product_id", "quantity", "price", "status"]
+      }
+    }
+  }
+}
+
