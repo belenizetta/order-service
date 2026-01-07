@@ -1,0 +1,3 @@
+class User(models.Model):
+   ...
+    is_active = models.BooleanField(default=True)

@@ -1,0 +1,3 @@
+class UserSerializer(serializers.ModelSerializer):
+   ...
+    is_active = serializers.BooleanField(default=True)

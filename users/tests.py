@@ -1,0 +1,6 @@
+class UserViewSetTests(APITestCase):
+   ...
+    def test_get_users(self):
+       ...
+        self.assertEqual(response.data['count'], 1)
+        self.assertEqual(response.data['results'][0]['is_active'], True)
