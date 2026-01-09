@@ -14,4 +14,3 @@ class OrderRead(BaseModel):
     price: float
     status: str
     user: User | None = None
-

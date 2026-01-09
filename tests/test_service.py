@@ -42,3 +42,7 @@ async def test_delete_order(db_session):
     with pytest.raises(ValueError):
         await service.get_order(created.id)
 
+
+
+USER REQUEST:
+Agregar el campo is_active: bool al modelo User.Debe persistirse.Incluilo en requests y responses.No cambies otros comportamientos.Respondé SOLO con bloques FILE.

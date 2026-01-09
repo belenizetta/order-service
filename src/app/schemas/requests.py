@@ -11,4 +11,3 @@ class OrderUpdate(BaseModel):
     quantity: int | None = Field(None, gt=0)
     price: float | None = Field(None, gt=0)
     status: str | None = None
-

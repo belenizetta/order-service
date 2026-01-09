@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
 import logging
 from sqlalchemy import select
-from ..models.models import Order
-from ..schemas.requests import OrderCreate, OrderUpdate
-from ..schemas.responses import OrderRead, User
-from .user_client import UserServiceClient, UserNotFound, UserServiceError, UserInvalidResponse
+from..models.models import Order
+from..schemas.requests import OrderCreate, OrderUpdate
+from..schemas.responses import OrderRead, User
+from.user_client import UserServiceClient, UserNotFound, UserServiceError, UserInvalidResponse
 
 class OrderService:
     def __init__(self, db: Session, user_client: UserServiceClient):
