@@ -14,3 +14,10 @@ class Order(Base):
     status = Column(String(32), nullable=False, default="created")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    email = Column(String, nullable=False)
+    status = Column(String(32), nullable=False, default="active")
+    country = Column(String, nullable=False, default="AR")

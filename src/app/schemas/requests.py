@@ -5,10 +5,11 @@ class OrderCreate(BaseModel):
     product_id: int = Field(..., gt=0)
     quantity: int = Field(..., gt=0)
     price: float = Field(..., gt=0)
+    country: str = Field(None, gt=0)
 
 class OrderUpdate(BaseModel):
     product_id: int | None = Field(None, gt=0)
     quantity: int | None = Field(None, gt=0)
     price: float | None = Field(None, gt=0)
     status: str | None = None
-
+    country: str | None = None
