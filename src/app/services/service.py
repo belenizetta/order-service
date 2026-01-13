@@ -77,8 +77,4 @@ class OrderService:
     async def delete_order(self, order_id: int) -> None:
         stmt = select(Order).where(Order.id == order_id)
         order = self.db.execute(stmt).scalar_one_or_none()
-        if order is None:
-            return None
-        self.db.delete(order)
-        self.db.commit()
-        self.logger.info({"event":"order_deleted","order_id":order_id})
+        if order is
