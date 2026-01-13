@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 import logging
 from sqlalchemy import select
-from ..models.models import Order
+from ..models.models import Order, User
 from ..schemas.requests import OrderCreate, OrderUpdate
 from ..schemas.responses import OrderRead, User
 from .user_client import UserServiceClient, UserNotFound, UserServiceError, UserInvalidResponse
@@ -82,3 +82,7 @@ class OrderService:
         self.db.delete(order)
         self.db.commit()
         self.logger.info({"event":"order_deleted","order_id":order_id})
+
+    async def count_users(self) -> int:
+        stmt = select(func.count(User.id))
+        return (await self.db.execute(stmt)).scalar_one_or_none()
