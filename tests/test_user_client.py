@@ -38,4 +38,3 @@ async def test_get_user_invalid_json():
         with pytest.raises(UserInvalidResponse):
             await client.get_user(4)
     await client.close()
-
