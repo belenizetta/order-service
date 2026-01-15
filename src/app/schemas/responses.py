@@ -4,6 +4,7 @@ class User(BaseModel):
     id: int
     name: str
     email: str
+    bio: str
     status: str
 
 class OrderRead(BaseModel):
@@ -14,4 +15,3 @@ class OrderRead(BaseModel):
     price: float
     status: str
     user: User | None = None
-
