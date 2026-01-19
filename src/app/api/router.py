@@ -47,7 +47,3 @@ async def update_order(order_id: int, payload: OrderUpdate, db=Depends(get_db)):
 
 @router.delete("/{order_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_order(order_id: int, db=Depends(get_db)):
-    client = get_user_client()
-    service = OrderService(db, client)
-    await service.delete_order(order_id)
-    return None
