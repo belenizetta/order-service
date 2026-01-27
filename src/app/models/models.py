@@ -14,3 +14,5 @@ class Order(Base):
     status = Column(String(32), nullable=False, default="created")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
+    # Renombrar el campo 'password' a 'hashed_password'
+    hashed_password = Column(String(255), nullable=False)
