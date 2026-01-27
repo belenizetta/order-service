@@ -1,3 +1,4 @@
+DATABASE_URL = 'postgresql+psycopg://postgres:postgres@localhost:5432/app_db'
 from alembic import op
 import sqlalchemy as sa
 

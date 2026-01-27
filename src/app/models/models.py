@@ -1,3 +1,4 @@
+DATABASE_URL = 'postgresql+psycopg://postgres:postgres@localhost:5432/app_db'
 from sqlalchemy import Column, Integer, Float, String, DateTime
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.sql import func

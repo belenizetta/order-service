@@ -1,3 +1,4 @@
+DATABASE_URL = 'postgresql+psycopg://postgres:postgres@localhost:5432/app_db'
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List, Optional
 from ..db.session import get_db
