@@ -9,7 +9,7 @@ config = context.config
 if config.get_main_option("sqlalchemy.url"):
     pass
 else:
-    config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/order_service_db"))
+    config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/order_service_db"))
 
 fileConfig(config.config_file_name)
 
@@ -34,4 +34,3 @@ if context.is_offline_mode():
     run_migrations_offline()
 else:
     run_migrations_online()
-

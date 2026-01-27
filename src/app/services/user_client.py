@@ -1,5 +1,5 @@
 import asyncio
-import httpx
+import psycopg2
 from typing import Optional
 from ..config import USER_SERVICE_BASE_URL, HTTP_TIMEOUT_SECONDS, HTTP_MAX_RETRIES
 from ..schemas.responses import User
@@ -18,16 +18,22 @@ class UserServiceClient:
         self.base_url = base_url
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
-        self._client: Optional[httpx.AsyncClient] = None
+        self._client: Optional[psycopg2.extensions.Connection] = None
 
-    def client(self) -> httpx.AsyncClient:
+    def client(self) -> psycopg2.extensions.Connection:
         if self._client is None:
-            self._client = httpx.AsyncClient(base_url=self.base_url, timeout=self.timeout_seconds)
+            self._client = psycopg2.connect(
+                dbname="your_database",
+                user="your_username",
+                password="your_password",
+                host="your_host",
+                port="your_port"
+            )
         return self._client
 
     async def close(self):
         if self._client is not None:
-            await self._client.aclose()
+            self._client.close()
             self._client = None
 
     async def get_user(self, user_id: int) -> User:
@@ -35,25 +41,21 @@ class UserServiceClient:
         delay = 0.2
         while True:
             try:
-                resp = await self.client().get(f"/users/{user_id}")
-                if resp.status_code == 404:
-                    raise UserNotFound("Usuario no encontrado")
-                resp.raise_for_status()
-                data = resp.json()
-                try:
-                    user = User.model_validate(data)
-                except Exception:
-                    raise UserInvalidResponse("Respuesta inválida del user-service")
+                with self.client() as conn:
+                    with conn.cursor() as cur:
+                        cur.execute(f"SELECT * FROM users WHERE id = %s", (user_id,))
+                        row = cur.fetchone()
+                        if row is None:
+                            raise UserNotFound("Usuario no encontrado")
+                        user = User.model_validate(row)
                 return user
-            except httpx.ReadTimeout:
+            except psycopg2.OperationalError:
                 attempt += 1
                 if attempt > self.max_retries:
-                    raise UserServiceError("Timeout comunicando con user-service")
+                    raise UserServiceError("Error comunicando con user-service")
                 await asyncio.sleep(delay)
                 delay = min(delay * 2, 2.0)
-            except httpx.HTTPStatusError as e:
-                raise UserServiceError(f"Error {e.response.status_code} en user-service")
-            except httpx.HTTPError:
+            except psycopg2.DatabaseError:
                 attempt += 1
                 if attempt > self.max_retries:
                     raise UserServiceError("Error de red con user-service")
@@ -68,4 +70,3 @@ def get_user_client() -> UserServiceClient:
 async def user_client_lifespan(app):
     yield
     await _client_instance.close()
-
