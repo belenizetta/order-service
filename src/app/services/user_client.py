@@ -1,7 +1,4 @@
-import asyncio
-import httpx
 from typing import Optional
-from ..config import USER_SERVICE_BASE_URL, HTTP_TIMEOUT_SECONDS, HTTP_MAX_RETRIES
 from ..schemas.responses import User
 
 class UserServiceError(Exception):
@@ -68,4 +65,3 @@ def get_user_client() -> UserServiceClient:
 async def user_client_lifespan(app):
     yield
     await _client_instance.close()
-

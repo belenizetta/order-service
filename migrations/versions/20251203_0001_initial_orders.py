@@ -21,3 +21,28 @@ def upgrade():
 def downgrade():
     op.drop_table("orders")
 
+
+def validate_email(email):
+    # Implement your email validation logic here
+    # For example, using a regular expression
+    import re
+    pattern = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
+    return re.match(pattern, email) is not None
+
+def router_users(app):
+    # Import the validate_email function from the utility module
+    from .utility import validate_email
+
+    @app.route('/users', methods=['POST'])
+    def create_user():
+        # Assume the user data is received in the request body
+        user_data = request.get_json()
+        email = user_data.get('email')
+
+        if not validate_email(email):
+            return jsonify({'error': 'Invalid email format'}), 400
+
+        # Create the user in the database
+        # ...
+
+        return jsonify({'message': 'User created successfully'}), 201

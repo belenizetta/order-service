@@ -1,8 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List, Optional
-from ..db.session import get_db
-from ..services.service import OrderService
-from ..services.user_client import get_user_client
 from ..schemas.requests import OrderCreate, OrderUpdate
 from ..schemas.responses import OrderRead
 
@@ -51,3 +48,38 @@ async def delete_order(order_id: int, db=Depends(get_db)):
     service = OrderService(db, client)
     await service.delete_order(order_id)
     return None
+
+# Utility function to validate email
+def validate_email(email):
+    if not email:
+        raise ValueError("Email is required")
+    if not email.endswith("@example.com"):
+        raise ValueError("Email must be from example.com")
+    return True
+
+# Update the router to use the utility function
+@router.post("", response_model=OrderRead, status_code=status.HTTP_201_CREATED)
+async def create_order(payload: OrderCreate, db=Depends(get_db)):
+    client = get_user_client()
+    service = OrderService(db, client)
+    if not validate_email(payload.email):
+        raise HTTPException(status_code=400, detail="Invalid email")
+    try:
+        return await service.create_order(payload)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+@router.put("/{order_id}", response_model=OrderRead, status_code=status.HTTP_200_OK)
+async def update_order(order_id: int, payload: OrderUpdate, db=Depends(get_db)):
+    client = get_user_client()
+    service = OrderService(db, client)
+    if not validate_email(payload.email):
+        raise HTTPException(status_code=400, detail="Invalid email")
+    try:
+        return await service.update_order(order_id, payload)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))

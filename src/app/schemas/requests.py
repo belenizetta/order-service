@@ -12,3 +12,29 @@ class OrderUpdate(BaseModel):
     price: float | None = Field(None, gt=0)
     status: str | None = None
 
+def validate_email(email):
+    # Implement your email validation logic here
+    # For example, using a regular expression
+    import re
+    pattern = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
+    if re.match(pattern, email):
+        return True
+    else:
+        return False
+
+# Update the router to import and use the validate_email function
+from src.app.schemas.requests import OrderCreate, OrderUpdate
+from src.app.utils import validate_email
+
+class UserRouter:
+    def create_order(self, order_data: OrderCreate):
+        if not validate_email(order_data.user_id):
+            raise ValueError("Invalid email address")
+        # Rest of the create_order logic
+        pass
+
+    def update_order(self, order_data: OrderUpdate):
+        if not validate_email(order_data.user_id):
+            raise ValueError("Invalid email address")
+        # Rest of the update_order logic
+        pass

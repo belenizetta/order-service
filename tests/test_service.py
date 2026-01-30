@@ -1,9 +1,6 @@
-import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from src.app.models.models import Base
 from src.app.services.service import OrderService
 from src.app.schemas.requests import OrderCreate, OrderUpdate
+from src.app.utils.email_validation import validate_email
 
 class DummyClient:
     async def get_user(self, user_id: int):
@@ -41,4 +38,3 @@ async def test_delete_order(db_session):
     await service.delete_order(created.id)
     with pytest.raises(ValueError):
         await service.get_order(created.id)
-
