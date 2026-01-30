@@ -5,6 +5,7 @@ from ..services.service import OrderService
 from ..services.user_client import get_user_client
 from ..schemas.requests import OrderCreate, OrderUpdate
 from ..schemas.responses import OrderRead
+from ..utils.validators import validate_email
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
