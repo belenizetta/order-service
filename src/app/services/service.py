@@ -26,7 +26,7 @@ class OrderService:
         self.db.commit()
         self.db.refresh(order)
         self.logger.info({"event":"order_created","order_id":order.id,"user_id":order.user_id})
-        return OrderRead(id=order.id, user_id=order.user_id, product_id=order.product_id, quantity=order.quantity, price=order.price, status=order.status, user=User(**user.model_dump()))
+        return OrderRead(id=order.id, user_id=order.user_id, product_id=order.product_id, quantity=order.quantity, price=order.price, status=order.status, user=None)
 
     async def get_order(self, order_id: int, include_user: bool = False) -> OrderRead:
         stmt = select(Order).where(Order.id == order_id)

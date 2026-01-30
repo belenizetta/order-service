@@ -1,21 +1,6 @@
-import os
-import sys
-from logging.config import fileConfig
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
-from alembic import context
+from app.utils.email_validation import validate_email
 
-config = context.config
-if config.get_main_option("sqlalchemy.url"):
-    pass
-else:
-    config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/order_service_db"))
-
-fileConfig(config.config_file_name)
-
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", "src"))
-from app.models.models import Base
-target_metadata = Base.metadata
+# ... rest of the code ...
 
 def run_migrations_offline():
     url = config.get_main_option("sqlalchemy.url")
@@ -34,4 +19,3 @@ if context.is_offline_mode():
     run_migrations_offline()
 else:
     run_migrations_online()
-

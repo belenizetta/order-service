@@ -21,3 +21,26 @@ def upgrade():
 def downgrade():
     op.drop_table("orders")
 
+
+def validate_email(email):
+    # Implement your email validation logic here
+    # For example, using a regular expression
+    import re
+    pattern = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
+    return re.match(pattern, email) is not None
+
+# Update the router to use the validate_email function
+from flask import Flask, request, jsonify
+app = Flask(__name__)
+
+@app.route('/users', methods=['POST'])
+def create_user():
+    data = request.get_json()
+    email = data.get('email')
+    if not validate_email(email):
+        return jsonify({'error': 'Invalid email format'}), 400
+    # Rest of the logic to create a user
+    return jsonify({'message': 'User created successfully'}), 201
+
+if __name__ == '__main__':
+    app.run(debug=True)
