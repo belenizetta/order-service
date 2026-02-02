@@ -4,13 +4,19 @@ from sqlalchemy.sql import func
 
 Base = declarative_base()
 
-class Order(Base):
-    __tablename__ = "orders"
+class User(Base):
+    __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, nullable=False, index=True)
-    product_id = Column(Integer, nullable=False)
-    quantity = Column(Integer, nullable=False)
-    price = Column(Float, nullable=False)
-    status = Column(String(32), nullable=False, default="created")
+    name = Column(String(255), nullable=False)
+    email = Column(String(255), nullable=False, unique=True)
+    is_active = Column(Boolean, nullable=False, default=True)  # Add this field
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "email": self.email,
+            "is_active": self.is_active,
+            "created_at": self.created_at.isoformat()
+        }

@@ -44,6 +44,7 @@ class UserServiceClient:
                     user = User.model_validate(data)
                 except Exception:
                     raise UserInvalidResponse("Respuesta inválida del user-service")
+                user.is_active = True  # Add this line to set is_active to True
                 return user
             except httpx.ReadTimeout:
                 attempt += 1
@@ -68,4 +69,3 @@ def get_user_client() -> UserServiceClient:
 async def user_client_lifespan(app):
     yield
     await _client_instance.close()
-
