@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
+from fastapi import HTTPException, status
 
 class User(BaseModel):
     id: int
@@ -15,3 +16,21 @@ class OrderRead(BaseModel):
     status: str
     user: User | None = None
 
+class UserAlreadyExistsError(Exception):
+    pass
+
+def register_user(user_data: User) -> User:
+    try:
+        # Check if the email already exists in the database
+        existing_user = User.query.filter_by(email=user_data.email).first()
+        if existing_user:
+            raise UserAlreadyExistsError("Email already exists")
+        
+        # Create a new user
+        new_user = User(**user_data.dict())
+        new_user.save()
+        return new_user
+    except ValidationError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except UserAlreadyExistsError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
