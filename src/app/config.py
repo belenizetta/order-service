@@ -1,8 +1,19 @@
-import os
+from typing import Optional
 
-SERVICE_NAME = os.getenv("SERVICE_NAME", "order-service")
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/order_service_db")
-USER_SERVICE_BASE_URL = os.getenv("USER_SERVICE_BASE_URL", "http://user-service:8000")
-HTTP_TIMEOUT_SECONDS = float(os.getenv("HTTP_TIMEOUT_SECONDS", "5"))
-HTTP_MAX_RETRIES = int(os.getenv("HTTP_MAX_RETRIES", "3"))
+class Order:
+    def __init__(self, user_id: str, product_id: str, quantity: int):
+        self.user_id = user_id
+        self.product_id = product_id
+        self.quantity = quantity
 
+    def validate_stock(self, stock: Optional[int]) -> bool:
+        if stock is None:
+            return False
+        return stock >= self.quantity
+
+    def create_order(self, stock: Optional[int]) -> bool:
+        if not self.validate_stock(stock):
+            return False
+        # Simulate creating order
+        print(f"Order created for user {self.user_id} with product {self.product_id} and quantity {self.quantity}")
+        return True

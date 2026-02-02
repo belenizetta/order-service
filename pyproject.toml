@@ -1,29 +1,23 @@
-[build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+# src/order_service/order.py
+from fastapi import HTTPException, Depends, status
+from sqlalchemy.orm import Session
+from . import models, schemas, crud
+from .database import get_db
 
-[project]
-name = "order-service"
-version = "1.0.0"
-requires-python = ">=3.12"
-dependencies = [
-  "fastapi>=0.115.0",
-  "sqlalchemy>=2.0.32",
-  "psycopg[binary]>=3.2.1",
-  "alembic>=1.13.2",
-  "httpx>=0.27.2",
-  "pydantic>=2.9.2",
-]
+class OrderService:
+    def __init__(self, db: Session = Depends(get_db)):
+        self.db = db
 
-[project.optional-dependencies]
-test = [
-  "pytest>=8.2.0",
-  "pytest-asyncio>=0.23.8",
-  "respx>=0.20.2",
-]
+    def create_order(self, order: schemas.OrderCreate, stock: models.Stock) -> schemas.Order:
+        if stock.quantity < order.quantity:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Insufficient stock")
+        
+        order = crud.create_order(self.db, order)
+        return order
 
-[tool.pytest.ini_options]
-addopts = "-q"
-asyncio_mode = "auto"
-pythonpath = ["src"]
+    def update_order(self, order_id: int, order: schemas.OrderUpdate) -> schemas.Order:
+        order = crud.update_order(self.db, order_id, order)
+        return order
 
+    def delete_order(self, order_id: int) -> None:
+        crud.delete_order(self.db, order_id)
