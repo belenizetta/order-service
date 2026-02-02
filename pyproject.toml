@@ -1,29 +1,47 @@
-[build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+# src/order_service/models.py
+from pydantic import BaseModel, Field
 
-[project]
-name = "order-service"
-version = "1.0.0"
-requires-python = ">=3.12"
-dependencies = [
-  "fastapi>=0.115.0",
-  "sqlalchemy>=2.0.32",
-  "psycopg[binary]>=3.2.1",
-  "alembic>=1.13.2",
-  "httpx>=0.27.2",
-  "pydantic>=2.9.2",
-]
+class Order(BaseModel):
+    id: int = Field(..., primary_key=True)
+    customer_id: int = Field(..., description="ID of the customer")
+    items: list[dict] = Field(..., description="List of items in the order")
+    total_amount: float = Field(..., description="Total amount of the order")
 
-[project.optional-dependencies]
-test = [
-  "pytest>=8.2.0",
-  "pytest-asyncio>=0.23.8",
-  "respx>=0.20.2",
-]
+# src/order_service/services.py
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+from .models import Order, OrderItem
+from .schemas import OrderCreate, OrderItemCreate
 
-[tool.pytest.ini_options]
-addopts = "-q"
-asyncio_mode = "auto"
-pythonpath = ["src"]
+def create_order(order_data: OrderCreate, db: Session) -> Order:
+    order = Order(
+        customer_id=order_data.customer_id,
+        items=[OrderItem(item_id=item_id, quantity=item_data.quantity) for item_id, item_data in order_data.items.items()],
+        total_amount=order_data.total_amount,
+    )
+    db.add(order)
+    db.commit()
+    db.refresh(order)
+    return order
 
+def validate_stock(order_items: list[OrderItem], db: Session) -> None:
+    for item in order_items:
+        item_model = db.query(OrderItem).filter(OrderItem.item_id == item.item_id).first()
+        if not item_model or item_model.quantity < item.quantity:
+            raise HTTPException(status_code=400, detail="Insufficient stock")
+
+# src/order_service/controllers.py
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from .models import Order, OrderItem
+from .schemas import OrderCreate, OrderItemCreate
+from .services import create_order, validate_stock
+
+router = APIRouter()
+
+@router.post("/orders/")
+async def create_order_endpoint(order_data: OrderCreate, db: Session = Depends()):
+    order_items = [OrderItemCreate(item_id=item_id, quantity=item_data.quantity) for item_id, item_data in order_data.items.items()]
+    order = create_order(order_data, db)
+    validate_stock(order_items, db)
+    return order

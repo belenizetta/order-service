@@ -2,17 +2,27 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List, Optional
 from ..db.session import get_db
 from ..services.service import OrderService
-from ..services.user_client import get_user_client
 from ..schemas.requests import OrderCreate, OrderUpdate
 from ..schemas.responses import OrderRead
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
+class StockValidator:
+    def __init__(self, db):
+        self.db = db
+
+    async def validate_stock(self, order_id, product_id):
+        # Implement stock validation logic here
+        # For example, check if the product exists and if there is enough stock
+        pass
+
 @router.post("", response_model=OrderRead, status_code=status.HTTP_201_CREATED)
 async def create_order(payload: OrderCreate, db=Depends(get_db)):
     client = get_user_client()
     service = OrderService(db, client)
+    stock_validator = StockValidator(db)
     try:
+        await stock_validator.validate_stock(payload.order_id, payload.product_id)
         return await service.create_order(payload)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -23,7 +33,9 @@ async def create_order(payload: OrderCreate, db=Depends(get_db)):
 async def get_order(order_id: int, include_user: Optional[bool] = False, db=Depends(get_db)):
     client = get_user_client()
     service = OrderService(db, client)
+    stock_validator = StockValidator(db)
     try:
+        await stock_validator.validate_stock(order_id, payload.product_id)
         return await service.get_order(order_id, include_user=include_user)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -32,13 +44,16 @@ async def get_order(order_id: int, include_user: Optional[bool] = False, db=Depe
 async def list_orders(db=Depends(get_db)):
     client = get_user_client()
     service = OrderService(db, client)
+    stock_validator = StockValidator(db)
     return await service.list_orders()
 
 @router.put("/{order_id}", response_model=OrderRead)
 async def update_order(order_id: int, payload: OrderUpdate, db=Depends(get_db)):
     client = get_user_client()
     service = OrderService(db, client)
+    stock_validator = StockValidator(db)
     try:
+        await stock_validator.validate_stock(order_id, payload.product_id)
         return await service.update_order(order_id, payload)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -49,5 +64,7 @@ async def update_order(order_id: int, payload: OrderUpdate, db=Depends(get_db)):
 async def delete_order(order_id: int, db=Depends(get_db)):
     client = get_user_client()
     service = OrderService(db, client)
+    stock_validator = StockValidator(db)
+    await stock_validator.validate_stock(order_id, payload.product_id)
     await service.delete_order(order_id)
     return None

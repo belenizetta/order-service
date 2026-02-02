@@ -12,3 +12,21 @@ class OrderUpdate(BaseModel):
     price: float | None = Field(None, gt=0)
     status: str | None = None
 
+class OrderService:
+    def validate_stock(self, product_id, quantity):
+        # Implement stock validation logic here
+        # For example, check if the product exists and if there is enough stock
+        # Return True if valid, False otherwise
+        pass
+
+class OrderController:
+    def __init__(self, order_service):
+        self.order_service = order_service
+
+    def create_order(self, order_data):
+        # Validate stock before creating the order
+        if not self.order_service.validate_stock(order_data.product_id, order_data.quantity):
+            raise ValueError("Insufficient stock")
+
+        # Create the order using the validated data
+        # ...
