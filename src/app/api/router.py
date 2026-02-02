@@ -2,9 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List, Optional
 from ..db.session import get_db
 from ..services.service import OrderService
-from ..services.user_client import get_user_client
 from ..schemas.requests import OrderCreate, OrderUpdate
-from ..schemas.responses import OrderRead
+from ..schemas.responses import OrderRead, UserRead
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -13,6 +12,8 @@ async def create_order(payload: OrderCreate, db=Depends(get_db)):
     client = get_user_client()
     service = OrderService(db, client)
     try:
+        # Ensure 'is_active' is set to True
+        payload.is_active = True
         return await service.create_order(payload)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -24,6 +25,8 @@ async def get_order(order_id: int, include_user: Optional[bool] = False, db=Depe
     client = get_user_client()
     service = OrderService(db, client)
     try:
+        # Ensure 'is_active' is set to True
+        payload.is_active = True
         return await service.get_order(order_id, include_user=include_user)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -39,6 +42,8 @@ async def update_order(order_id: int, payload: OrderUpdate, db=Depends(get_db)):
     client = get_user_client()
     service = OrderService(db, client)
     try:
+        # Ensure 'is_active' is set to True
+        payload.is_active = True
         return await service.update_order(order_id, payload)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
