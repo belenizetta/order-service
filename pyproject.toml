@@ -1,29 +1,50 @@
-[build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+# src/order_service/order_service.py
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import create_engine, Column, Integer, String, ForeignKey
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+from pydantic import BaseModel, ValidationError
 
-[project]
-name = "order-service"
-version = "1.0.0"
-requires-python = ">=3.12"
-dependencies = [
-  "fastapi>=0.115.0",
-  "sqlalchemy>=2.0.32",
-  "psycopg[binary]>=3.2.1",
-  "alembic>=1.13.2",
-  "httpx>=0.27.2",
-  "pydantic>=2.9.2",
-]
+app = FastAPI()
 
-[project.optional-dependencies]
-test = [
-  "pytest>=8.2.0",
-  "pytest-asyncio>=0.23.8",
-  "respx>=0.20.2",
-]
+Base = declarative_base()
 
-[tool.pytest.ini_options]
-addopts = "-q"
-asyncio_mode = "auto"
-pythonpath = ["src"]
+class Product(Base):
+    __tablename__ = "products"
+    id = Column(Integer, primary_key=True)
+    name = Column(String, unique=True)
+    stock = Column(Integer)
 
+class Order(Base):
+    __tablename__ = "orders"
+    id = Column(Integer, primary_key=True)
+    product_id = Column(Integer, ForeignKey("products.id"))
+    quantity = Column(Integer)
+
+class OrderCreate(BaseModel):
+    product_id: int
+    quantity: int
+
+engine = create_engine("postgresql://user:password@localhost:5432/order_service")
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+def validate_stock(product_id, quantity):
+    product = Product.query.get(product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    if product.stock < quantity:
+        raise HTTPException(status_code=400, detail="Insufficient stock")
+
+@app.post("/orders/")
+async def create_order(order_create: OrderCreate):
+    try:
+        validate_stock(order_create.product_id, order_create.quantity)
+        order = Order(product_id=order_create.product_id, quantity=order_create.quantity)
+        session = SessionLocal()
+        session.add(order)
+        session.commit()
+        return order
+    except ValidationError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

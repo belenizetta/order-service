@@ -1,49 +1,42 @@
-# order-service
+# src/app/services/order_service.py
+from fastapi import HTTPException, status
+from fastapi.responses import JSONResponse
+from src.app.models.order import Order
+from src.app.models.user import User
+from src.app.db import get_db
+from src.app.services.user_service import get_user_by_id
 
-Servicio FastAPI que gestiona Orders y valida usuarios contra `user-service`.
+def validate_stock(order: Order, db):
+    user_id = order.user_id
+    user = get_user_by_id(user_id, db)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    if user.stock < order.quantity:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Insufficient stock")
 
-## Requisitos
-- Python 3.12+
-- PostgreSQL 16+
+def create_order(order: Order, db):
+    validate_stock(order, db)
+    db.add(order)
+    db.commit()
+    db.refresh(order)
+    return order
 
-## Configuración
-Variables de entorno principales:
-- `DATABASE_URL` (ej: `postgresql+psycopg://postgres:postgres@db:5432/order_service_db`)
-- `USER_SERVICE_BASE_URL` (ej: `http://user-service:8000`)
-- `HTTP_TIMEOUT_SECONDS`, `HTTP_MAX_RETRIES`
+def update_order(order_id: int, order: Order, db):
+    validate_stock(order, db)
+    order = db.query(Order).filter(Order.id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+    order.name = order.name
+    order.email = order.email
+    order.status = order.status
+    db.commit()
+    db.refresh(order)
+    return order
 
-## Ejecutar con Docker
-```
-docker compose up --build
-```
-El servicio queda en `http://localhost:8001`. Base de datos en `localhost:5432`.
-
-## Migraciones
-```
-alembic upgrade head
-```
-
-## Desarrollo local
-```
-pip install -e .[test]
-uvicorn app.main:app --app-dir src --reload
-```
-
-## Testing
-```
-pytest
-```
-
-## OpenAPI
-Archivo `openapi.json` incluido. También disponible en `GET /openapi.json` del servicio.
-
-## Flujo de interacción con user-service
-- En `POST /orders` y `PUT /orders/{id}` se consulta `GET http://user-service:8000/users/{user_id}`.
-- Si retorna `404`, se aborta con `400`.
-- Si hay error de red o timeout, se responde `502`.
-- Se valida estructura mínima (`id`, `name`, `email`, `status`).
-- Se guarda/modifica la orden solo si el usuario es válido.
-
-## Estructura
-Ver directorio `src/app` para módulos (`api`, `services`, `schemas`, `models`, `db`).
-
+def delete_order(order_id: int, db):
+    order = db.query(Order).filter(Order.id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+    db.delete(order)
+    db.commit()
+    return order
