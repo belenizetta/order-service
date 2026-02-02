@@ -61,7 +61,9 @@
         ],
         "requestBody": {
           "required": true,
-          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OrderUpdate"}}}
+          "content": {
+            "application/json": {"schema": {"$ref": "#/components/schemas/OrderUpdate"}}
+          }
         },
         "responses": {
           "200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OrderRead"}}}},
@@ -127,4 +129,3 @@
     }
   }
 }
-

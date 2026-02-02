@@ -14,3 +14,21 @@ class Order(Base):
     status = Column(String(32), nullable=False, default="created")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
+class OrderService:
+    def validate_stock(self, product_id, quantity):
+        # Implement stock validation logic here
+        # For example, check if the product exists and if there is enough stock
+        pass
+
+class OrderController:
+    def __init__(self, order_service):
+        self.order_service = order_service
+
+    def create_order(self, user_id, product_id, quantity):
+        # Validate stock before creating the order
+        self.order_service.validate_stock(product_id, quantity)
+
+        # Create the order
+        order = Order(user_id=user_id, product_id=product_id, quantity=quantity, price=10.0)
+        # Save the order to the database
+        # ...

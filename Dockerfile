@@ -1,24 +1,86 @@
-FROM python:3.12-slim
+# src/order_service/order_service.py
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+app = FastAPI()
 
-WORKDIR /app
+class Order(BaseModel):
+    id: int
+    user_id: int
+    product_id: int
+    quantity: int
 
-COPY pyproject.toml /app/pyproject.toml
-RUN pip install --upgrade pip && pip install "uvicorn[standard]" && pip install -e .
+class OrderService:
+    def __init__(self, user_service):
+        self.user_service = user_service
 
-COPY src /app/src
-COPY alembic.ini /app/alembic.ini
-COPY migrations /app/migrations
+    def create_order(self, order: Order):
+        # Validate stock before creating order
+        if not self.user_service.has_stock(order.user_id, order.product_id, order.quantity):
+            raise HTTPException(status_code=400, detail="Insufficient stock")
 
-ENV SERVICE_NAME=order-service
-ENV USER_SERVICE_BASE_URL=http://user-service:8000
-ENV HTTP_TIMEOUT_SECONDS=5
-ENV HTTP_MAX_RETRIES=3
-ENV DATABASE_URL=postgresql+psycopg://postgres:postgres@db:5432/order_service_db
+        # Create order in database
+        # (Assuming a database connection is established and the order is inserted)
 
-EXPOSE 8000
+        return {"message": "Order created successfully"}
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "src"]
+# src/order_service/user_service.py
+class UserService:
+    def has_stock(self, user_id, product_id, quantity):
+        # Simulate stock check
+        # (Assuming a database connection is established and the stock is checked)
 
+        return True  # For demonstration, assume stock is always available
+
+# src/order_service/main.py
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Order(BaseModel):
+    id: int
+    user_id: int
+    product_id: int
+    quantity: int
+
+class OrderService:
+    def __init__(self, user_service):
+        self.user_service = user_service
+
+    def create_order(self, order: Order):
+        # Validate stock before creating order
+        if not self.user_service.has_stock(order.user_id, order.product_id, order.quantity):
+            raise HTTPException(status_code=400, detail="Insufficient stock")
+
+        # Create order in database
+        # (Assuming a database connection is established and the order is inserted)
+
+        return {"message": "Order created successfully"}
+
+# src/order_service/alembic.ini
+[alembic]
+script_location = src/order_service/migrations
+revision_id = abc123
+autogenerate = True
+compare_type = auto
+
+# src/order_service/migrations/versions/abc123.py
+from alembic import op
+import sqlalchemy as sa
+
+def upgrade():
+    # Create order table
+    op.create_table(
+        'orders',
+        sa.Column('id', sa.Integer(), primary_key=True),
+        sa.Column('user_id', sa.Integer(), nullable=False),
+        sa.Column('product_id', sa.Integer(), nullable=False),
+        sa.Column('quantity', sa.Integer(), nullable=False)
+    )
+
+def downgrade():
+    # Drop order table
+    op.drop_table('orders')
