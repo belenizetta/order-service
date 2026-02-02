@@ -1,4 +1,3 @@
-import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from ..config import DATABASE_URL
@@ -13,3 +12,6 @@ def get_db():
     finally:
         db.close()
 
+def validate_stock(order):
+    # Implement stock validation logic here
+    pass
