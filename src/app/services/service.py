@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 import logging
 from sqlalchemy import select
-from ..models.models import Order
+from ..models.models import Order, User
 from ..schemas.requests import OrderCreate, OrderUpdate
 from ..schemas.responses import OrderRead, User
 from .user_client import UserServiceClient, UserNotFound, UserServiceError, UserInvalidResponse
@@ -21,12 +21,12 @@ class OrderService:
             raise RuntimeError("Contrato inválido del user-service")
         except UserServiceError as e:
             raise RuntimeError(str(e))
-        order = Order(user_id=payload.user_id, product_id=payload.product_id, quantity=payload.quantity, price=payload.price)
+        order = Order(user_id=payload.user_id, product_id=payload.product_id, quantity=payload.quantity, price=payload.price, is_active=True)
         self.db.add(order)
         self.db.commit()
         self.db.refresh(order)
         self.logger.info({"event":"order_created","order_id":order.id,"user_id":order.user_id})
-        return OrderRead(id=order.id, user_id=order.user_id, product_id=order.product_id, quantity=order.quantity, price=order.price, status=order.status, user=User(**user.model_dump()))
+        return OrderRead(id=order.id, user_id=order.user_id, product_id=order.product_id, quantity=order.quantity, price=order.price, is_active=True, status=order.status, user=User(**user.model_dump()))
 
     async def get_order(self, order_id: int, include_user: bool = False) -> OrderRead:
         stmt = select(Order).where(Order.id == order_id)
@@ -41,12 +41,12 @@ class OrderService:
             except Exception:
                 user = None
         self.logger.info({"event":"order_fetched","order_id":order.id,"include_user":include_user})
-        return OrderRead(id=order.id, user_id=order.user_id, product_id=order.product_id, quantity=order.quantity, price=order.price, status=order.status, user=user)
+        return OrderRead(id=order.id, user_id=order.user_id, product_id=order.product_id, quantity=order.quantity, price=order.price, is_active=True, status=order.status, user=user)
 
     async def list_orders(self) -> list[OrderRead]:
         stmt = select(Order)
         rows = self.db.execute(stmt).scalars().all()
-        return [OrderRead(id=o.id, user_id=o.user_id, product_id=o.product_id, quantity=o.quantity, price=o.price, status=o.status, user=None) for o in rows]
+        return [OrderRead(id=o.id, user_id=o.user_id, product_id=o.product_id, quantity=o.quantity, price=o.price, is_active=True, status=o.status, user=None) for o in rows]
 
     async def update_order(self, order_id: int, payload: OrderUpdate) -> OrderRead:
         stmt = select(Order).where(Order.id == order_id)
@@ -72,7 +72,7 @@ class OrderService:
         self.db.commit()
         self.db.refresh(order)
         self.logger.info({"event":"order_updated","order_id":order.id})
-        return OrderRead(id=order.id, user_id=order.user_id, product_id=order.product_id, quantity=order.quantity, price=order.price, status=order.status, user=None)
+        return OrderRead(id=order.id, user_id=order.user_id, product_id=order.product_id, quantity=order.quantity, price=order.price, is_active=True, status=order.status, user=None)
 
     async def delete_order(self, order_id: int) -> None:
         stmt = select(Order).where(Order.id == order_id)

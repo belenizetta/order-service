@@ -14,7 +14,8 @@ else:
 fileConfig(config.config_file_name)
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "src"))
-from app.models.models import Base
+from app.models.models import Base, User  # Include User model
+
 target_metadata = Base.metadata
 
 def run_migrations_offline():
@@ -34,4 +35,3 @@ if context.is_offline_mode():
     run_migrations_offline()
 else:
     run_migrations_online()
-
