@@ -2,17 +2,25 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List, Optional
 from ..db.session import get_db
 from ..services.service import OrderService
-from ..services.user_client import get_user_client
 from ..schemas.requests import OrderCreate, OrderUpdate
 from ..schemas.responses import OrderRead
 
 router = APIRouter(prefix="/orders", tags=["orders"])
+
+# Function to validate stock
+async def validate_stock(order_id: int, db: get_db):
+    # Implement stock validation logic here
+    # For example, check if the stock is available
+    # If not, raise ValueError
+    pass
 
 @router.post("", response_model=OrderRead, status_code=status.HTTP_201_CREATED)
 async def create_order(payload: OrderCreate, db=Depends(get_db)):
     client = get_user_client()
     service = OrderService(db, client)
     try:
+        # Validate stock before creating the order
+        await validate_stock(payload.order_id, db)
         return await service.create_order(payload)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -24,6 +32,8 @@ async def get_order(order_id: int, include_user: Optional[bool] = False, db=Depe
     client = get_user_client()
     service = OrderService(db, client)
     try:
+        # Validate stock before retrieving the order
+        await validate_stock(order_id, db)
         return await service.get_order(order_id, include_user=include_user)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -39,6 +49,8 @@ async def update_order(order_id: int, payload: OrderUpdate, db=Depends(get_db)):
     client = get_user_client()
     service = OrderService(db, client)
     try:
+        # Validate stock before updating the order
+        await validate_stock(order_id, db)
         return await service.update_order(order_id, payload)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
