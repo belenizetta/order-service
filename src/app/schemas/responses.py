@@ -15,3 +15,8 @@ class OrderRead(BaseModel):
     status: str
     user: User | None = None
 
+class OrderCreate(BaseModel):
+    user_id: int
+    product_id: int
+    quantity: int
+    price: float
