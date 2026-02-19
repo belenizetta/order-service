@@ -8,3 +8,5 @@ app.router.lifespan_context = user_client_lifespan
 
 app.include_router(router)
 
+# Update USER_SERVICE_BASE_URL in configuration
+app.config["USER_SERVICE_BASE_URL"] = "http://order-service:8080"

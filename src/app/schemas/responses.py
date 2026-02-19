@@ -15,3 +15,11 @@ class OrderRead(BaseModel):
     status: str
     user: User | None = None
 
+class UserServiceBaseURL(BaseModel):
+    url: str
+
+class OrderService(BaseModel):
+    user_service_base_url: UserServiceBaseURL
+
+class OrderReadWithUser(OrderRead):
+    user: User | None = None

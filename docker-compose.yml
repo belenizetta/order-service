@@ -4,7 +4,7 @@ services:
     build: .
     environment:
       SERVICE_NAME: order-service
-      USER_SERVICE_BASE_URL: http://user-service:8000
+      USER_SERVICE_BASE_URL: http://order-service:8080
       HTTP_TIMEOUT_SECONDS: 5
       HTTP_MAX_RETRIES: 3
       DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/order_service_db
@@ -24,4 +24,3 @@ services:
       - pgdata:/var/lib/postgresql/data
 volumes:
   pgdata: {}
-

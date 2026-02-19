@@ -14,3 +14,14 @@ class Order(Base):
     status = Column(String(32), nullable=False, default="created")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
+class UserService:
+    def __init__(self, base_url):
+        self.base_url = base_url
+
+    def get_user_order(self, user_id):
+        # Simulate fetching order from external service
+        return f"Order for user {user_id} from {self.base_url}"
+
+# Usage
+order_service = UserService("http://order-service:8080")
+print(order_service.get_user_order(123))
